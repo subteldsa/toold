@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>荒野乱斗 · 全功能查询</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','Comic Sans MS',sans-serif}
+        body{background:linear-gradient(145deg,#fcee8f 0%,#f9d56e 100%);min-height:100vh;padding:16px;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-y}
+        .app{max-width:880px;width:100%;background:rgba(255,248,220,0.92);backdrop-filter:blur(4px);border-radius:60px 60px 30px 30px;padding:24px 16px 28px;box-shadow:0 16px 0 #b38b40,0 20px 30px rgba(0,0,0,0.3);border:4px solid #ffe69e;text-align:center}
+        h1{font-size:2.2rem;color:#3d2b0f;text-shadow:4px 4px 0 #feda5c;letter-spacing:2px}
+        .sub{color:#5c4016;font-weight:bold;font-size:.85rem;background:#ffeeb0;display:inline-block;padding:4px 22px;border-radius:40px;border:2px dashed #b37b2a;margin-bottom:14px}
+        .tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+        .tabs button{padding:8px 16px;border:none;border-radius:60px;font-size:.85rem;font-weight:bold;cursor:pointer;background:#f5deb3;color:#5c3f12;border:3px solid #dba942;box-shadow:0 4px 0 #a77b33;transition:.08s;touch-action:manipulation}
+        .tabs button.active{background:#ffdd77;border-color:#b47d2a;transform:translateY(2px);box-shadow:0 2px 0 #a77b33}
+        .tabs button:active{transform:translateY(4px);box-shadow:0 0 0 #a77b33}
+        .search-box{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+        .search-box input,.search-box select{flex:2 1 160px;padding:12px 16px;border:none;border-radius:60px;background:#fffcf0;font-size:1rem;font-weight:bold;color:#2d1e07;box-shadow:inset 0 4px 0 #dbbd7c,0 6px 0 #7a5f28;outline:2px solid #f3c96b}
+        .search-box select{flex:1 1 140px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237a5f28' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;cursor:pointer}
+        .search-box button{padding:12px 24px;border:none;background:#2f9e44;color:#fff;font-size:1.1rem;font-weight:bold;border-radius:60px;box-shadow:0 8px 0 #1a6129;cursor:pointer;border:2px solid #7ed18b;transition:.08s;touch-action:manipulation}
+        .search-box button:active{transform:translateY(6px);box-shadow:0 2px 0 #1a6129}
+        .result{background:#fcf3d4;border-radius:40px 40px 25px 25px;padding:16px 14px 20px;border:3px solid #e8b851;box-shadow:inset 0 -6px 0 #ba933e;min-height:120px}
+        .hero-name{font-size:1.8rem;font-weight:900;color:#241506;background:#ffdd77;display:inline-block;padding:0 24px;border-radius:60px;margin-bottom:12px;border:3px solid #b47d2a;box-shadow:0 4px 0 #7a5a1e}
+        .hero-name.map{background:#7ec8e3;border-color:#2a7a9c}
+        .hero-name.team{background:#b8a8f0;border-color:#5f4a9e}
+        .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+        .col{flex:1 1 120px;background:#fff9e6;border-radius:30px;padding:10px 6px;border:3px solid #dba644;box-shadow:inset 0 -4px 0 #b8872a}
+        .col h3{font-size:.8rem;background:#3d2b10;color:#ffdd99;display:inline-block;padding:2px 12px;border-radius:40px;margin-bottom:6px}
+        .col p{font-size:1rem;font-weight:bold;color:#271a06;min-height:2rem;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
+        .badge{background:#fedb7e;padding:2px 10px;border-radius:40px;border:2px solid #ac7d2b;font-size:.85rem;display:inline-flex;align-items:center;gap:3px}
+        .badge-map{background:#7ec8e3;border-color:#2a7a9c;color:#053d4f}
+        .badge-hero{background:#f7b87e;border-color:#b86a2a;color:#3d1a05}
+        .badge-team{background:#b8a8f0;border-color:#5f4a9e;color:#281b4a}
+        .badge-role{background:#a29bfe;border-color:#6c5ce7;color:#2d1b69}
+        .badge-ability{display:inline-flex;align-items:center;gap:3px;padding:2px 10px;border-radius:40px;border:2px solid;font-size:.7rem;font-weight:bold}
+        .badge-ability.ability-high-burst{background:#F3DF49;border-color:#c9a817;color:#3d2b0f}
+        .badge-ability.ability-stun{background:#F35A5A;border-color:#b32a2a;color:#fff}
+        .badge-ability.ability-wall-break{background:#65D68F;border-color:#2a8a4a;color:#1a4a2a}
+        .badge-ability.ability-pierce{background:#5BA4F0;border-color:#1a6aaa;color:#fff}
+        .badge-ability.ability-special{background:#62D8D4;border-color:#1a8a86;color:#1a4a48}
+        .badge-ability.ability-none{background:#d4c4a8;border-color:#8a7a5a;color:#4a3a2a}
+        .empty-tip{color:#886f38;font-style:italic;font-weight:400;opacity:.8;font-size:.9rem}
+        .map-hero-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;padding:4px 0}
+        .map-hero-list .hero-card{display:flex;flex-direction:column;align-items:center;background:#fff9e6;border-radius:16px;padding:6px 12px 8px;border:2px solid #dba644;min-width:60px}
+        .map-hero-list .hero-card .hname{font-weight:bold;font-size:.9rem;color:#3d2b0f}
+        .map-hero-list .hero-card .hmeta{font-size:.65rem;color:#6b4f28;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+        .hidden{display:none!important}
+        .toggle-admin{margin-top:14px;padding:8px 20px;border:none;border-radius:60px;background:#8e44ad;color:#fff;font-weight:bold;font-size:.95rem;cursor:pointer;box-shadow:0 6px 0 #5b2d6e;transition:.08s;touch-action:manipulation}
+        .toggle-admin:active{transform:translateY(4px);box-shadow:0 2px 0 #5b2d6e}
+        .admin-panel{background:#2c1f0e;border-radius:40px 40px 20px 20px;padding:18px 14px;margin-top:14px;border:3px solid #b38b40;box-shadow:inset 0 -6px 0 #5c4319;text-align:left;max-height:650px;overflow-y:auto}
+        .admin-panel h3{color:#ffdd77;font-size:1.1rem;text-align:center;margin-bottom:12px}
+        .admin-section{background:#3d2b1a;border-radius:25px;padding:14px;margin-bottom:12px;border:2px solid #6b4f28}
+        .admin-section h4{color:#ffdd99;font-size:.95rem;margin-bottom:8px}
+        .admin-panel label{color:#f5deb3;font-weight:bold;font-size:.8rem;display:block;margin:6px 0 2px}
+        .admin-panel input,.admin-panel textarea,.admin-panel select{width:100%;padding:10px 14px;border-radius:30px;border:none;background:#fffcf0;font-size:.95rem;color:#2d1e07;font-weight:500}
+        .admin-panel textarea{height:48px;resize:vertical;font-family:inherit}
+        .admin-panel select{appearance:auto;padding-right:14px;background-image:none}
+        .admin-panel .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+        .admin-panel .row-btns button{flex:1;min-width:70px;padding:10px;border:none;border-radius:40px;font-weight:bold;font-size:.9rem;cursor:pointer;transition:.05s;color:#fff;touch-action:manipulation}
+        .admin-panel .row-btns button:active{transform:scale(.96)}
+        .btn-green{background:#2f9e44;box-shadow:0 6px 0 #1a6129}
+        .btn-red{background:#c0392b;box-shadow:0 6px 0 #78281f}
+        .btn-purple{background:#8e44ad;box-shadow:0 6px 0 #5b2d6e}
+        .btn-orange{background:#e67e22;box-shadow:0 6px 0 #a04000}
+        .btn-blue{background:#2c3e50;box-shadow:0 6px 0 #1a252f}
+        .btn-teal{background:#16a085;box-shadow:0 6px 0 #0e6b58}
+        .admin-status{color:#7aaf7a;font-size:.8rem;margin-top:8px;text-align:center}
+        .mode-group{background:#4a3420;border-radius:20px;padding:10px 12px;margin-bottom:10px;border:2px solid #6b4f28;transition:.15s;touch-action:pan-y}
+        .mode-group .mode-header{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;border-radius:12px;user-select:none;touch-action:pan-y}
+        .mode-group .mode-header .mode-name{color:#ffdd77;font-size:.95rem;font-weight:bold}
+        .mode-group .mode-header .mode-name .emoji{font-size:1.1rem}
+        .mode-group .mode-header .count{color:#aa8a6a;font-size:.7rem}
+        .mode-group .mode-maps{display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px 2px;min-height:30px}
+        .mode-group .mode-maps .map-chip{background:#f7b87e;padding:6px 14px;border-radius:40px;font-size:.8rem;font-weight:bold;color:#3d1a05;border:2px solid #b86a2a;display:inline-flex;align-items:center;gap:4px;user-select:none;touch-action:none;cursor:pointer;transition:transform .1s;min-height:36px;min-width:50px}
+        .mode-group .mode-maps .map-chip:active{transform:scale(.95)}
+        .mode-group .mode-maps .map-chip .mode-change-btn{font-size:.55rem;background:#2c1f0e;color:#f5deb3;border:1px solid #6b4f28;border-radius:12px;padding:0 6px;cursor:pointer;margin-left:2px}
+        .mode-group .mode-maps .map-chip .mode-change-btn:hover{background:#4a3420}
+        .mode-group .mode-maps .empty{color:#aa8a6a;font-style:italic;font-size:.8rem}
+        .hero-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:1000;padding:20px;justify-content:center;align-items:center}
+        .hero-modal.open{display:flex}
+        .hero-modal .modal-content{background:#2c1f0e;border-radius:40px;padding:24px 20px;max-width:700px;width:100%;max-height:85vh;overflow-y:auto;border:3px solid #b38b40;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+        .hero-modal .modal-content h3{color:#ffdd77;font-size:1.1rem;text-align:center;margin-bottom:12px}
+        .hero-modal .modal-content .close-btn{float:right;background:0 0;border:none;color:#aa8a6a;font-size:1.5rem;cursor:pointer;touch-action:manipulation}
+        .hero-modal .modal-content .close-btn:hover{color:#ffdd77}
+        .hero-modal .modal-content .zone{background:#4a3420;border-radius:16px;padding:8px 10px;border:2px dashed #6b4f28;min-height:36px;margin-bottom:8px;transition:.15s}
+        .hero-modal .modal-content .zone .zone-label{color:#f5deb3;font-size:.7rem;font-weight:bold;display:block;margin-bottom:4px}
+        .hero-modal .modal-content .zone .hero-items{display:flex;flex-wrap:wrap;gap:4px}
+        .hero-modal .modal-content .zone .hero-items .hero-item{background:#f7b87e;padding:4px 10px;border-radius:40px;font-size:.75rem;font-weight:bold;color:#3d1a05;display:inline-flex;align-items:center;gap:4px;border:2px solid #b86a2a;margin:2px;user-select:none;touch-action:none;cursor:grab;transition:transform .1s;min-height:30px}
+        .hero-modal .modal-content .zone .hero-items .hero-item:active{cursor:grabbing}
+        .hero-modal .modal-content .zone .hero-items .hero-item.dragging{opacity:.3;transform:scale(.92);border-style:dashed}
+        .hero-modal .modal-content .zone .hero-items .hero-item .drag-icon{font-size:.6rem;color:#7a4a1a;padding:4px}
+        .hero-modal .modal-content .zone .hero-items .hero-item .ability-tag{font-size:.55rem;padding:0 6px;border-radius:20px;line-height:16px;margin-left:2px;font-weight:400}
+        .hero-modal .modal-content .zone .hero-items .empty{color:#aa8a6a;font-style:italic;font-size:.8rem}
+        .hero-modal .modal-content .add-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+        .hero-modal .modal-content .add-row input{flex:2;padding:8px 12px;border-radius:30px;border:none;background:#fffcf0;font-size:.9rem}
+        .hero-modal .modal-content .add-row select{flex:1;padding:8px 12px;border-radius:30px;border:none;background:#fffcf0;font-size:.9rem}
+        .hero-modal .modal-content .add-row button{padding:8px 16px;border:none;border-radius:30px;background:#2f9e44;color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #1a6129;touch-action:manipulation}
+        .hero-modal .modal-content .add-row button:active{transform:translateY(4px);box-shadow:0 0 0 #1a6129}
+        .hero-modal .modal-content .remove-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+        .hero-modal .modal-content .remove-row input{flex:2;padding:8px 12px;border-radius:30px;border:none;background:#fffcf0;font-size:.9rem}
+        .hero-modal .modal-content .remove-row button{padding:8px 16px;border:none;border-radius:30px;background:#c0392b;color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #78281f;touch-action:manipulation}
+        .hero-modal .modal-content .remove-row button:active{transform:translateY(4px);box-shadow:0 0 0 #78281f}
+        .hero-modal .modal-content .pick-from-role{background:#4a3420;border-radius:16px;padding:10px;margin-top:8px;border:2px solid #6b4f28}
+        .hero-modal .modal-content .pick-from-role .pick-label{color:#f5deb3;font-size:.7rem;font-weight:bold;display:block;margin-bottom:4px}
+        .hero-modal .modal-content .pick-from-role .role-picker{display:flex;flex-wrap:wrap;gap:4px}
+        .hero-modal .modal-content .pick-from-role .role-picker .role-btn{background:#3d2b1a;border:2px solid #6b4f28;color:#f5deb3;padding:2px 10px;border-radius:20px;font-size:.65rem;cursor:pointer;font-weight:bold;transition:.1s}
+        .hero-modal .modal-content .pick-from-role .role-picker .role-btn.active{background:#6b4f28;border-color:#feda5c;color:#ffdd77}
+        .hero-modal .modal-content .pick-from-role .hero-picker{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-height:120px;overflow-y:auto}
+        .hero-modal .modal-content .pick-from-role .hero-picker .pick-hero-btn{background:#5a4430;border:2px solid #6b4f28;color:#f5deb3;padding:2px 12px;border-radius:20px;font-size:.7rem;cursor:pointer;transition:.08s}
+        .hero-modal .modal-content .pick-from-role .hero-picker .pick-hero-btn:active{background:#7a5f38;transform:scale(.95)}
+        .footer{margin-top:14px;font-size:.75rem;color:#5c4319;background:#fbdf92;padding:4px 14px;border-radius:60px;display:inline-block;border:2px solid #dba942}
+        .drag-ghost{position:fixed;pointer-events:none;z-index:9999;background:#f7b87e;padding:6px 16px;border-radius:40px;font-size:.8rem;font-weight:bold;color:#3d1a05;border:2px solid #b86a2a;opacity:.9;transform:scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap}
+        .team-card{background:#fff9e6;border-radius:20px;padding:10px 14px;margin-bottom:10px;border:2px solid #dba644;text-align:left}
+        .team-card .heroes{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px}
+        .team-card .tip{color:#7a5f28;font-size:.85rem;border-top:1px dashed #dba644;padding-top:6px;margin-top:4px}
+        .badge-role{background:#b8a8f0;border-color:#5f4a9e;color:#281b4a}
+        .modal-content{scrollbar-width:thin;scrollbar-color:#6b4f28 #2c1f0e}
+        .modal-content::-webkit-scrollbar{width:6px}
+        .modal-content::-webkit-scrollbar-track{background:#2c1f0e;border-radius:10px}
+        .modal-content::-webkit-scrollbar-thumb{background:#6b4f28;border-radius:10px}
+        .no-select{user-select:none;-webkit-user-select:none}
+
+        /* 角色管理样式 */
+        .role-manage-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+        .role-manage-row{display:flex;align-items:center;gap:6px;background:#4a3420;border-radius:12px;padding:4px 8px;border:1px solid #6b4f28;flex-wrap:wrap}
+        .role-manage-row .role-label{color:#ffdd77;font-weight:bold;font-size:.75rem;min-width:60px}
+        .role-manage-row .role-heroes{display:flex;flex-wrap:wrap;gap:3px;flex:1}
+        .role-manage-row .role-heroes .rh-item{background:#5a4430;padding:0 8px;border-radius:12px;font-size:.7rem;color:#f5deb3;border:1px solid #6b4f28;display:inline-flex;align-items:center;gap:3px}
+        .role-manage-row .role-heroes .rh-item .del-hero{color:#c0392b;cursor:pointer;font-weight:bold;font-size:.8rem;padding:0 2px}
+        .role-manage-row .role-heroes .rh-item .del-hero:hover{color:#ff6b6b}
+        .role-manage-row .role-add-form{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+        .role-manage-row .role-add-form input{background:#2c1f0e;border:1px solid #6b4f28;border-radius:20px;padding:2px 10px;font-size:.7rem;color:#f5deb3;width:80px}
+        .role-manage-row .role-add-form input::placeholder{color:#6b4f28}
+        .role-manage-row .role-add-form button{background:#2f9e44;border:none;border-radius:20px;padding:2px 12px;font-size:.65rem;color:#fff;font-weight:bold;cursor:pointer}
+        .role-manage-row .role-add-form button:active{transform:scale(.95)}
+
+        /* 能力管理样式 */
+        .ability-manage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px;margin-top:6px;max-height:300px;overflow-y:auto}
+        .ability-manage-grid .ab-item{background:#4a3420;border-radius:8px;padding:2px 8px;display:flex;align-items:center;gap:4px;border:1px solid #6b4f28;font-size:.7rem}
+        .ability-manage-grid .ab-item .ab-name{color:#f5deb3;flex:1;min-width:40px}
+        .ability-manage-grid .ab-item select{background:#2c1f0e;border:1px solid #6b4f28;border-radius:12px;padding:1px 6px;font-size:.6rem;color:#f5deb3;flex:1}
+        .ability-manage-grid .ab-item .ab-del{color:#c0392b;cursor:pointer;font-weight:bold;font-size:.8rem;padding:0 2px}
+
+        /* ===== 查看定位 - 新版 ===== */
+        .role-view-container{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+        .role-view-group{background:#fff9e6;border-radius:20px;padding:12px 16px 14px;border:2px solid #dba644;text-align:left}
+        .role-view-group .rvg-header{display:flex;align-items:center;gap:10px;border-bottom:2px dashed #dba644;padding-bottom:6px;margin-bottom:8px;flex-wrap:wrap}
+        .role-view-group .rvg-header .rvg-title{font-weight:bold;font-size:1rem;color:#3d2b0f}
+        .role-view-group .rvg-header .rvg-count{font-size:.7rem;color:#7a5f28;background:#ffeeb0;padding:0 12px;border-radius:20px}
+        .role-view-group .rvg-heroes{display:flex;flex-wrap:wrap;gap:6px 10px;padding:4px 0}
+        .role-view-group .rvg-heroes .rv-hero{font-size:.75rem;font-weight:bold;padding:2px 12px;border-radius:20px;border:2px solid;cursor:pointer;transition:.1s;display:inline-flex;align-items:center;gap:4px}
+        .role-view-group .rvg-heroes .rv-hero:hover{transform:scale(1.05)}
+        /* 能力颜色 - 和主页一致 */
+        .rv-hero.color-high-burst{background:#F3DF49;border-color:#c9a817;color:#3d2b0f}
+        .rv-hero.color-stun{background:#F35A5A;border-color:#b32a2a;color:#fff}
+        .rv-hero.color-wall-break{background:#65D68F;border-color:#2a8a4a;color:#1a4a2a}
+        .rv-hero.color-pierce{background:#5BA4F0;border-color:#1a6aaa;color:#fff}
+        .rv-hero.color-special{background:#62D8D4;border-color:#1a8a86;color:#1a4a48}
+        .rv-hero.color-none{background:#d4c4a8;border-color:#8a7a5a;color:#4a3a2a}
+
+        /* 图例 */
+        .view-legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-bottom:12px;padding:10px 14px;background:#3d2b1a;border-radius:20px;border:2px solid #6b4f28}
+        .view-legend .vl-item{display:flex;align-items:center;gap:6px;color:#f5deb3;font-size:.7rem}
+        .view-legend .vl-item .vl-dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,0.2)}
+        .view-legend .vl-item .vl-emoji{font-size:.85rem}
+
+        /* 同定位英雄 - 带颜色 */
+        .same-role-heroes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+        .same-role-heroes .role-group-card{background:#fff9e6;border-radius:20px;padding:8px 14px 12px;border:2px solid #dba644;min-width:80px;flex:1 1 auto}
+        .same-role-heroes .role-group-card .rg-title{font-weight:bold;font-size:.8rem;color:#3d2b0f;border-bottom:2px dashed #dba644;padding-bottom:4px;margin-bottom:6px}
+        .same-role-heroes .role-group-card .rg-heroes{display:flex;flex-wrap:wrap;gap:4px 8px}
+        .same-role-heroes .role-group-card .rg-heroes .rg-hero{padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:bold;border:2px solid;cursor:pointer;transition:.1s}
+        .same-role-heroes .role-group-card .rg-heroes .rg-hero:hover{transform:scale(1.02)}
+        .rg-hero.color-high-burst{background:#F3DF49;border-color:#c9a817;color:#3d2b0f}
+        .rg-hero.color-stun{background:#F35A5A;border-color:#b32a2a;color:#fff}
+        .rg-hero.color-wall-break{background:#65D68F;border-color:#2a8a4a;color:#1a4a2a}
+        .rg-hero.color-pierce{background:#5BA4F0;border-color:#1a6aaa;color:#fff}
+        .rg-hero.color-special{background:#62D8D4;border-color:#1a8a86;color:#1a4a48}
+        .rg-hero.color-none{background:#d4c4a8;border-color:#8a7a5a;color:#4a3a2a}
+
+        .view-role-btn{padding:8px 20px;border:none;border-radius:60px;background:#3498db;color:#fff;font-weight:bold;font-size:.9rem;cursor:pointer;box-shadow:0 6px 0 #1f618d;transition:.08s;touch-action:manipulation}
+        .view-role-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1f618d}
+
+        /* 克制关系样式 */
+        .counter-section{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;justify-content:center}
+        .counter-box{flex:1 1 180px;background:#fff9e6;border-radius:20px;padding:10px 12px;border:3px solid #dba644;text-align:center}
+        .counter-box.counter-strong{border-color:#c0392b}
+        .counter-box.counter-weak{border-color:#2980b9}
+        .counter-box h4{font-size:.8rem;margin-bottom:6px;color:#3d2b0f}
+        .counter-box .hero-tag{display:inline-block;background:#f7b87e;padding:2px 12px;border-radius:20px;font-size:.8rem;font-weight:bold;color:#3d1a05;border:2px solid #b86a2a;margin:2px 4px;cursor:pointer;transition:.1s}
+        .counter-box .hero-tag:hover{transform:scale(1.05)}
+
+        /* 地图修改模式弹窗 */
+        .mode-change-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:1001;padding:20px;justify-content:center;align-items:center}
+        .mode-change-modal.open{display:flex}
+        .mode-change-modal .modal-content{background:#2c1f0e;border-radius:40px;padding:24px 20px;max-width:450px;width:100%;border:3px solid #b38b40;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+        .mode-change-modal .modal-content h3{color:#ffdd77;font-size:1.1rem;text-align:center;margin-bottom:12px}
+        .mode-change-modal .modal-content .close-btn{float:right;background:0 0;border:none;color:#aa8a6a;font-size:1.5rem;cursor:pointer}
+        .mode-change-modal .modal-content .close-btn:hover{color:#ffdd77}
+        .mode-change-modal .modal-content .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+        .mode-change-modal .modal-content select{flex:1;padding:12px 16px;border-radius:30px;border:none;background:#fffcf0;font-size:1rem;font-weight:bold;color:#2d1e07}
+        .mode-change-modal .modal-content button{padding:12px 24px;border:none;border-radius:30px;color:#fff;font-weight:bold;cursor:pointer}
+        .mode-change-modal .modal-content .btn-confirm{background:#2f9e44;box-shadow:0 4px 0 #1a6129}
+        .mode-change-modal .modal-content .btn-confirm:active{transform:translateY(4px);box-shadow:0 0 0 #1a6129}
+
+        /* 按地图查 - 模式分组显示 */
+        .map-mode-group{background:#fff9e6;border-radius:30px;padding:14px 14px 12px;margin-bottom:14px;border:3px solid #dba644;text-align:left}
+        .map-mode-group .mode-title{font-size:1.1rem;font-weight:bold;color:#3d2b0f;display:flex;align-items:center;gap:8px;border-bottom:2px dashed #dba644;padding-bottom:6px;margin-bottom:10px}
+        .map-mode-group .map-grid{display:flex;flex-wrap:wrap;gap:8px}
+        .map-mode-group .map-grid .map-item{background:#f7b87e;padding:6px 16px;border-radius:40px;font-size:.85rem;font-weight:bold;color:#3d1a05;border:2px solid #b86a2a;cursor:pointer;transition:.1s;display:inline-flex;align-items:center;gap:4px}
+        .map-mode-group .map-grid .map-item:hover{transform:scale(1.03)}
+        .map-mode-group .map-grid .map-item .hero-count{font-size:.65rem;color:#7a4a1a;font-weight:400}
+
+        /* 阵容管理 - 在弹窗内 */
+        .team-manage-section{background:#4a3420;border-radius:16px;padding:10px;margin-top:10px;border:2px solid #6b4f28}
+        .team-manage-section .tm-title{color:#f5deb3;font-size:.75rem;font-weight:bold;display:block;margin-bottom:6px}
+        .team-manage-section .team-list{display:flex;flex-direction:column;gap:6px;margin-bottom:6px;max-height:180px;overflow-y:auto}
+        .team-manage-section .team-list .team-item{background:#3d2b1a;border-radius:12px;padding:6px 10px;border:1px solid #6b4f28;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+        .team-manage-section .team-list .team-item .ti-name{color:#ffdd77;font-weight:bold;font-size:.75rem;min-width:60px}
+        .team-manage-section .team-list .team-item .ti-heroes{color:#f5deb3;font-size:.7rem;flex:1}
+        .team-manage-section .team-list .team-item .ti-heroes .ti-hero{background:#5a4430;padding:0 6px;border-radius:10px;margin:1px 2px;display:inline-block;border:1px solid #6b4f28}
+        .team-manage-section .team-list .team-item .ti-desc{color:#aa8a6a;font-size:.65rem;width:100%}
+        .team-manage-section .team-list .team-item .ti-del{color:#c0392b;cursor:pointer;font-weight:bold;font-size:.9rem;padding:0 6px;border:none;background:transparent}
+        .team-manage-section .team-list .team-item .ti-del:hover{color:#ff6b6b}
+        .team-manage-section .team-list .empty{color:#aa8a6a;font-style:italic;font-size:.75rem}
+        .team-manage-section .tm-form{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+        .team-manage-section .tm-form input{background:#2c1f0e;border:1px solid #6b4f28;border-radius:20px;padding:4px 10px;font-size:.7rem;color:#f5deb3;flex:1;min-width:60px}
+        .team-manage-section .tm-form input::placeholder{color:#6b4f28}
+        .team-manage-section .tm-form .tm-add-btn{background:#2f9e44;border:none;border-radius:20px;padding:4px 14px;font-size:.7rem;color:#fff;font-weight:bold;cursor:pointer}
+        .team-manage-section .tm-form .tm-add-btn:active{transform:scale(.95)}
+
+        @media(max-width:480px){.app{padding:16px 10px}
+        h1{font-size:1.6rem}
+        .hero-name{font-size:1.3rem;padding:0 16px}
+        .col{flex:1 1 100%}
+        .tabs button{padding:5px 10px;font-size:.7rem}
+        .admin-panel{padding:12px 10px;max-height:400px}
+        .mode-group .mode-maps .map-chip{font-size:.7rem;padding:4px 10px;min-height:32px}
+        .hero-modal .modal-content{padding:16px 12px}
+        .map-hero-list .hero-card{padding:4px 8px 6px;min-width:50px}
+        .map-hero-list .hero-card .hname{font-size:.75rem}
+        .map-hero-list .hero-card .hmeta{font-size:.55rem}
+        .role-manage-row .role-add-form input{width:60px}
+        .ability-manage-grid{grid-template-columns:1fr}
+        .role-view-group .rvg-heroes .rv-hero{font-size:.65rem;padding:1px 8px}
+        .counter-box{flex:1 1 100%}
+        .map-mode-group .map-grid .map-item{font-size:.75rem;padding:4px 12px}
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+        <h1>⭐ 荒野乱斗</h1>
+        <div class="sub">⚔️ 定位 · 🗺️ 地图 · 🤝 阵容</div>
+
+        <div class="tabs">
+            <button id="tabHero" class="active">🔍 按英雄查</button>
+            <button id="tabMap">🗺️ 按地图查</button>
+            <button id="tabTeam">🤝 阵容推荐</button>
+            <button id="tabViewRole">📋 查看定位</button>
+        </div>
+
+        <div id="heroMode">
+            <div class="search-box">
+                <input type="text" id="heroInput" placeholder="输入英雄名…" value="谢德">
+                <button id="searchBtn">🔍 查询</button>
+            </div>
+        </div>
+        <div id="mapMode" class="hidden">
+            <div style="padding:6px 0 10px;color:#5c3f12;font-size:.9rem;">🗺️ 点击地图查看强势英雄</div>
+            <div id="mapGroupContainer"></div>
+        </div>
+        <div id="teamMode" class="hidden">
+            <div class="search-box">
+                <select id="teamMapSelect"><option value="">— 选择地图看阵容 —</option></select>
+                <button id="teamSearchBtn">🤝 推荐阵容</button>
+            </div>
+        </div>
+        <div id="viewRoleMode" class="hidden">
+            <div style="padding:6px 0 8px;color:#5c3f12;font-size:.9rem;">📋 按定位查看所有英雄（相同颜色的英雄排在一起）</div>
+            <div class="view-legend" id="viewLegend">
+                <span class="vl-item"><span class="vl-dot" style="background:#F3DF49;"></span><span class="vl-emoji">💥</span> 高爆发</span>
+                <span class="vl-item"><span class="vl-dot" style="background:#F35A5A;"></span><span class="vl-emoji">✊</span> 击退/眩晕</span>
+                <span class="vl-item"><span class="vl-dot" style="background:#65D68F;"></span><span class="vl-emoji">🧱</span> 破墙</span>
+                <span class="vl-item"><span class="vl-dot" style="background:#5BA4F0;"></span><span class="vl-emoji">🛡️</span> 穿透伤害</span>
+                <span class="vl-item"><span class="vl-dot" style="background:#62D8D4;"></span><span class="vl-emoji">⚙️</span> 特殊机制</span>
+                <span class="vl-item"><span class="vl-dot" style="background:#d4c4a8;border:1px solid #8a7a5a;"></span><span class="vl-emoji">⚪</span> 无能力</span>
+            </div>
+            <div id="viewRoleContainer"></div>
+        </div>
+
+        <div class="result" id="resultBox">
+            <div style="color:#5c3f12; padding:14px 0;">👆 选择查询方式</div>
+        </div>
+
+        <button class="toggle-admin" id="toggleAdmin">⚙️ 管理数据</button>
+
+        <div id="adminPanel" class="admin-panel hidden">
+            <h3>📝 数据管理</h3>
+
+            <div class="admin-section">
+                <h4>📋 角色定位管理</h4>
+                <div id="roleManageContainer" class="role-manage-list"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                    <input type="text" id="adminNewRoleName" placeholder="新定位名称" style="flex:1;min-width:80px;">
+                    <button class="btn-purple" id="adminAddRoleBtn" style="flex:0 0 auto;padding:10px 20px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">➕ 添加定位</button>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+                    <input type="text" id="adminRemoveRoleInput" placeholder="要删除的定位名" style="flex:1;min-width:80px;">
+                    <button class="btn-red" id="adminRemoveRoleBtn" style="flex:0 0 auto;padding:10px 20px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">🗑️ 删除定位</button>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h4>⚡ 英雄能力管理</h4>
+                <div id="abilityManageContainer" class="ability-manage-grid"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <input type="text" id="adminAbilityHero" placeholder="英雄名" style="flex:1;min-width:80px;">
+                    <select id="adminAbilitySelect" style="flex:1;min-width:100px;">
+                        <option value="高爆发">💥 高爆发</option>
+                        <option value="击退/眩晕">✊ 击退/眩晕</option>
+                        <option value="破墙">🧱 破墙</option>
+                        <option value="穿透伤害">🛡️ 穿透伤害</option>
+                        <option value="特殊机制">⚙️ 特殊机制</option>
+                        <option value="">⚪ 无能力</option>
+                    </select>
+                    <button class="btn-orange" id="adminAddAbilityBtn" style="flex:0 0 auto;padding:10px 20px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">💾 设置能力</button>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h4>⚔️ 英雄克制管理</h4>
+                <div id="counterManageContainer" style="max-height:300px;overflow-y:auto;margin-bottom:8px;"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                    <input type="text" id="adminCounterHero" placeholder="英雄名" style="flex:1;min-width:60px;">
+                    <select id="adminCounterType" style="flex:0 0 auto;width:100px;">
+                        <option value="克制">🟢 克制</option>
+                        <option value="被克制">🔴 被克制</option>
+                    </select>
+                    <input type="text" id="adminCounterTarget" placeholder="被克/克制的英雄" style="flex:1;min-width:60px;">
+                    <button class="btn-purple" id="adminAddCounterBtn" style="flex:0 0 auto;padding:8px 16px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">➕ 添加</button>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                    <input type="text" id="adminRemoveCounterInput" placeholder="英雄名 删除全部克制" style="flex:1;min-width:100px;">
+                    <button class="btn-red" id="adminRemoveCounterBtn" style="flex:0 0 auto;padding:8px 16px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">🗑️ 删除该英雄所有克制</button>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h4>🗺️ 按模式管理地图 <span style="color:#aa8a6a;font-size:.7rem;">（点击地图旁的 ✏️ 修改模式）</span></h4>
+                <div id="modeGroupContainer"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                    <select id="adminAddModeSelect" style="flex:1;min-width:100px;">
+                        <option value="宝石">💎 宝石</option>
+                        <option value="热区">🔥 热区</option>
+                        <option value="金库">🏦 金库</option>
+                        <option value="赏金">💰 赏金</option>
+                        <option value="淘汰赛">🏆 淘汰赛</option>
+                        <option value="足球">⚽ 足球</option>
+                    </select>
+                    <input type="text" id="adminAddMapInput" placeholder="地图名" style="flex:2;min-width:100px;">
+                    <button class="btn-green" id="adminAddMapBtn" style="flex:0 0 auto;padding:10px 20px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">➕ 添加地图</button>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+                    <input type="text" id="adminRemoveMapInput" placeholder="要删除的地图名" style="flex:2;min-width:100px;">
+                    <button class="btn-red" id="adminRemoveMapBtn" style="flex:0 0 auto;padding:10px 20px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">🗑️ 删除地图</button>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                <button class="btn-blue" id="adminExport" style="flex:1;padding:10px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">📤 导出备份</button>
+                <button class="btn-teal" id="adminImport" style="flex:1;padding:10px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">📥 导入备份</button>
+                <button class="btn-red" id="adminClear" style="flex:1;padding:10px;border:none;border-radius:40px;color:#fff;font-weight:bold;cursor:pointer;">⚠️ 清空所有</button>
+            </div>
+            <div id="adminStatus" class="admin-status">✅ 数据已自动保存</div>
+        </div>
+
+        <!-- 地图英雄管理弹窗 + 阵容管理 -->
+        <div class="hero-modal" id="heroModal">
+            <div class="modal-content">
+                <button class="close-btn" id="modalCloseBtn">✕</button>
+                <h3 id="modalTitle">🗺️ 地图名 - 管理</h3>
+
+                <!-- 强势英雄 -->
+                <div class="zone">
+                    <span class="zone-label">⭐ 该地图强势英雄</span>
+                    <div class="hero-items" id="modalHeroesContainer">
+                        <span class="empty">暂无英雄</span>
+                    </div>
+                </div>
+
+                <!-- 从定位添加英雄 -->
+                <div class="pick-from-role">
+                    <span class="pick-label">📋 从角色定位中选择英雄添加</span>
+                    <div class="role-picker" id="rolePickerContainer"></div>
+                    <div class="hero-picker" id="heroPickerContainer">
+                        <span style="color:#8a7a5a;font-size:.7rem;">👆 先选择一个定位</span>
+                    </div>
+                </div>
+
+                <div class="add-row">
+                    <input type="text" id="modalAddHeroInput" placeholder="或手动输入英雄名">
+                    <button id="modalAddHeroBtn">➕ 添加</button>
+                </div>
+                <div class="remove-row">
+                    <input type="text" id="modalRemoveHeroInput" placeholder="删除英雄名">
+                    <button id="modalRemoveHeroBtn">➖ 删除</button>
+                </div>
+
+                <!-- 阵容推荐管理 -->
+                <div class="team-manage-section">
+                    <span class="tm-title">🤝 阵容推荐管理</span>
+                    <div class="team-list" id="modalTeamList">
+                        <span class="empty">暂无阵容推荐</span>
+                    </div>
+                    <div class="tm-form">
+                        <input type="text" id="modalTeamName" placeholder="阵容名 (如: 速攻压制)" style="flex:1.2;">
+                        <input type="text" id="modalTeamHeroes" placeholder="英雄 (用逗号分隔)" style="flex:2;">
+                        <input type="text" id="modalTeamDesc" placeholder="说明" style="flex:1.5;">
+                        <button class="tm-add-btn" id="modalTeamAddBtn">➕ 添加</button>
+                    </div>
+                    <div style="color:#aa8a6a;font-size:.65rem;margin-top:4px;">💡 英雄名用英文逗号分隔，如：麦克斯,瑟奇,艾德加</div>
+                </div>
+
+                <div style="margin-top:8px;color:#aa8a6a;font-size:.75rem;text-align:center;">
+                    💡 点击定位查看英雄列表，点击英雄名直接添加
+                </div>
+            </div>
+        </div>
+
+        <!-- 修改地图模式弹窗 -->
+        <div class="mode-change-modal" id="modeChangeModal">
+            <div class="modal-content">
+                <button class="close-btn" id="modeChangeCloseBtn">✕</button>
+                <h3 id="modeChangeTitle">🗺️ 修改地图模式</h3>
+                <div style="color:#f5deb3;font-size:.9rem;text-align:center;margin-bottom:8px;" id="modeChangeMapName"></div>
+                <div class="row">
+                    <select id="modeChangeSelect">
+                        <option value="宝石">💎 宝石</option>
+                        <option value="热区">🔥 热区</option>
+                        <option value="金库">🏦 金库</option>
+                        <option value="赏金">💰 赏金</option>
+                        <option value="淘汰赛">🏆 淘汰赛</option>
+                        <option value="足球">⚽ 足球</option>
+                    </select>
+                    <button class="btn-confirm" id="modeChangeConfirmBtn">✅ 确认修改</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">💡 所有数据保存在浏览器本地</div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  ⭐ 角色定位数据 - 新增「防刺」定位
+        // ================================================================
+        const DEFAULT_ROLE_DATA = {
+            "投掷手": [
+                "巴利", "拉里劳里", "麦克", "迪克", "格罗姆", "兹奇", "芽芽", "珠珠", "薇洛", "拜瑞", "西里乌斯"
+            ],
+            "坦克": [
+                "巴斯特", "阿方", "汉克", "雅琪", "罗莎", "德拉科", "桩", "弗兰肯", "普利莫", "阿拾"
+            ],
+            "突击": [
+                "莫提斯", "谢德", "健次", "奥利", "卡尔", "比比", "蜜娜", "巴兹", "鳄梨", "莉莉", "公牛", "风姬", "米科", "山姆", "查克",
+                "琪琪", "达里尔", "麦乐迪", "艾德加"
+            ],
+            "反坦": [
+                "格尔", "科迪琉斯", "斯派克", "麦茜", "柯尔特", "格里夫", "黑鸦", "克兰西", "科莱特", "梅格", "妮塔", "瑟奇", "查莉",
+                "巴比特", "沙迪", "切斯特", "塔拉", "阿萌", "艾魅", "拉夫", "瑞科", "奥蒂斯", "芬克斯", "小罗", "雪莉", "露米"
+            ],
+            "辅助": [
+                "波克", "凯特", "麦克斯", "戈雷", "载勇", "道格", "格鲁伊"
+            ],
+            "狙击": [
+                "佩佩", "布洛克", "阿尔提", "安吉洛", "曼迪", "格斯", "皮尔斯", "纳尼", "贝尔", "贝亚", "拜伦"
+            ],
+            "控场": [
+                "阿渤", "珀尔", "斯图", "琥珀", "谜宝", "里昂", "珍妮特", "潘妮", "杰西", "史魁克", "伊芙", "萝拉", "娜吉亚", "p先生",
+                "吉恩", "邦尼", "帕姆"
+            ],
+            "防刺": [
+                "雪莉", "小罗", "法兰肯", "格尔", "巴兹", "麦茜", "科迪琉斯", "斯派克"
+            ]
+        };
+
+        // ================================================================
+        //  ⭐ 能力数据
+        // ================================================================
+        const DEFAULT_ABILITY_DATA = {
+            "公牛": "高爆发",
+            "柯尔特": "破墙",
+            "布洛克": "破墙",
+            "佩佩": "击退/眩晕",
+            "莫提斯": "高爆发",
+            "瑟奇": "击退/眩晕",
+            "麦克斯": "高爆发",
+            "琥珀": "高爆发",
+            "里昂": "高爆发",
+            "巴利": "高爆发",
+            "麦克": "击退/眩晕",
+            "迪克": "穿透伤害",
+            "格罗姆": "穿透伤害",
+            "拉里劳里": "穿透伤害",
+            "阿方": "特殊机制",
+            "奥蒂斯": "击退/眩晕",
+            "艾魅": "高爆发",
+            "塔拉": "高爆发",
+            "瑞科": "高爆发",
+            "斯图": "破墙",
+            "格尔": "击退/眩晕",
+            "杰西": "特殊机制",
+            "黑鸦": "特殊机制",
+            "格里夫": "破墙",
+            "波克": "穿透伤害",
+            "安吉洛": "特殊机制",
+            "载勇": "穿透伤害",
+            "戈雷": "破墙",
+            "查克": "特殊机制",
+            "科迪琉斯": "击退/眩晕",
+            "斯派克": "击退/眩晕",
+            "史魁克": "特殊机制",
+            "山姆": "穿透伤害",
+            "米科": "穿透伤害",
+            "琪琪": "特殊机制",
+            "麦茜": "击退/眩晕",
+            "风姬": "穿透伤害",
+            "谢德": "高爆发",
+            "健次": "高爆发",
+            "奥利": "高爆发",
+            "拉夫": "高爆发",
+            "阿萌": "高爆发",
+            "兹奇": "穿透伤害",
+            "西里乌斯": "穿透伤害",
+            "德拉科": "高爆发",
+            "阿尔提": "高爆发",
+            "阿渤": "高爆发",
+            "珀尔": "击退/眩晕",
+            "芽芽": "穿透伤害",
+            "珠珠": "穿透伤害",
+            "桩": "高爆发",
+            "弗兰肯": "破墙",
+            "比比": "高爆发",
+            "蜜娜": "击退/眩晕",
+            "巴兹": "击退/眩晕",
+            "鳄梨": "穿透伤害",
+            "卡尔": "穿透伤害",
+            "莉莉": "穿透伤害",
+            "妮塔": "高爆发",
+            "查莉": "击退/眩晕",
+            "凯特": "高爆发",
+            "沙迪": "高爆发",
+            "切斯特": "高爆发",
+            "薇洛": "特殊机制",
+            "拜瑞": "特殊机制",
+            "芬克斯": "高爆发",
+            "小罗": "高爆发",
+            "曼迪": "高爆发",
+            "格斯": "击退/眩晕",
+            "皮尔斯": "特殊机制",
+            "潘妮": "特殊机制",
+            "雪莉": "击退/眩晕",
+            "麦乐迪": "特殊机制",
+            "谜宝": "高爆发",
+            "拜伦": "穿透伤害",
+            "露米": "击退/眩晕",
+            "吉恩": "击退/眩晕",
+            "珍妮特": "特殊机制",
+            "艾德加": "穿透伤害",
+            "道格": "穿透伤害",
+            "格鲁伊": "特殊机制",
+            "帕姆": "高爆发"
+        };
+
+        // ================================================================
+        //  ⭐ 克制数据
+        // ================================================================
+        const DEFAULT_COUNTER_DATA = {
+            "谢德": {
+                "克制": ["公牛", "普里莫", "罗莎", "艾德加"],
+                "被克制": ["斯图", "巴兹", "布洛克"]
+            },
+            "琥珀": {
+                "克制": ["公牛", "普里莫", "罗莎", "艾德加"],
+                "被克制": ["芬克斯", "安吉洛", "布洛克"]
+            }
+        };
+
+        const ROLE_EMOJI = {
+            '投掷手': '💣',
+            '坦克': '🛡️',
+            '突击': '⚔️',
+            '反坦': '🔧',
+            '辅助': '💚',
+            '狙击': '🎯',
+            '控场': '🌀',
+            '防刺': '🛡️'
+        };
+
+        const ABILITY_CLASS_MAP = {
+            '高爆发': 'color-high-burst',
+            '击退/眩晕': 'color-stun',
+            '破墙': 'color-wall-break',
+            '穿透伤害': 'color-pierce',
+            '特殊机制': 'color-special'
+        };
+
+        const ABILITY_EMOJI = {
+            '高爆发': '💥',
+            '击退/眩晕': '✊',
+            '破墙': '🧱',
+            '穿透伤害': '🛡️',
+            '特殊机制': '⚙️'
+        };
+
+        const MODE_EMOJI = { '宝石': '💎', '热区': '🔥', '金库': '🏦', '赏金': '💰', '淘汰赛': '🏆', '足球': '⚽' };
+        const MODE_LIST = ['宝石', '热区', '金库', '赏金', '淘汰赛', '足球'];
+
+        function getAbilityEmoji(ability) { return ABILITY_EMOJI[ability] || '⚪'; }
+
+        function getAbilityClass(ability) {
+            if (!ability) return 'color-none';
+            return ABILITY_CLASS_MAP[ability] || 'color-none';
+        }
+
+        function getHeroAbility(name) {
+            return abilityData[name] || '';
+        }
+
+        function getHeroRole(name) {
+            for (const [role, heroes] of Object.entries(roleData)) {
+                if (heroes.includes(name)) return role;
+            }
+            return '';
+        }
+
+        function getHeroRoleEmoji(name) {
+            const role = getHeroRole(name);
+            return ROLE_EMOJI[role] || '📌';
+        }
+
+        function getAllHeroes() {
+            const all = [];
+            for (const heroes of Object.values(roleData)) {
+                for (const h of heroes) {
+                    if (!all.includes(h)) all.push(h);
+                }
+            }
+            return all.sort();
+        }
+
+        // 自定义地图模式映射
+        let mapModeMapping = {};
+
+        function getMapMode(mapName) {
+            if (mapModeMapping[mapName]) return mapModeMapping[mapName];
+            const defaultMap = {
+                "硬石矿井": "宝石",
+                "水晶街机厅": "宝石",
+                "轰隆峡谷": "足球",
+                "新地平线": "足球",
+                "灼热火圈": "热区",
+                "金臂峡谷": "金库",
+                "赏金蛋糕": "赏金",
+                "空旷荒野": "淘汰赛",
+                "维修站台": "淘汰赛",
+                "草丛迷踪": "热区"
+            };
+            return defaultMap[mapName] || "宝石";
+        }
+
+        function setMapMode(mapName, mode) {
+            mapModeMapping[mapName] = mode;
+            saveDataOnly();
+        }
+
+        // ================================================================
+        //  地图数据
+        // ================================================================
+        const DEFAULT_MAP_DATA = {
+            "轰隆峡谷": ["麦克斯", "瑟奇", "黑鸦", "八比特", "格鲁伊", "查克", "芬克斯", "琥珀", "萝拉", "麦乐迪", "安吉洛", "艾德加", "柯尔特"],
+            "新地平线": ["拉夫", "瑟奇", "八比特", "梅格", "麦克斯", "吉恩", "布洛克", "里昂", "格鲁伊", "柯尔特"],
+            "水晶街机厅": ["艾德加", "瑟奇", "拜伦", "八比特", "梅格", "麦克斯", "黑鸦", "格里夫", "珀尔", "格鲁伊", "露米", "阿萌"],
+            "草丛迷踪": ["贝尔", "瑟奇", "八比特", "梅格", "麦克斯", "吉恩", "珀尔", "佩佩", "格鲁伊"],
+            "金臂峡谷": ["瑟奇", "阿方", "梅格", "麦克斯", "吉恩", "佩佩", "载勇", "艾德加", "安吉洛", "巴斯特"],
+            "灼热火圈": ["小罗", "八比特", "瑟奇", "黑鸦", "梅格", "西里乌斯", "拉夫", "麦克斯", "艾魅", "格鲁伊", "露米", "切斯特", "萝拉",
+                "琥珀", "波克"
+            ],
+            "硬石矿井": ["露米", "瑟奇", "梅格", "珀尔", "拉夫", "萝拉", "斯图", "谢德", "格里夫"],
+            "空旷荒野": ["佩佩", "瑟奇", "梅格", "珀尔", "拜伦", "里昂", "格里夫", "吉恩"],
+            "维修站台": ["卡尔", "露米", "瑟奇", "梅格", "拉夫", "谢德", "格里夫", "莉莉"],
+            "赏金蛋糕": ["瑟奇", "八比特", "露米", "拉夫", "吉恩", "格里夫"]
+        };
+
+        const DEFAULT_TEAM_DATA = {
+            "轰隆峡谷": [{ "阵容": "速攻压制", "搭配": ["麦克斯", "瑟奇", "艾德加"], "说明": "高机动突脸，打乱对方阵型" }],
+            "新地平线": [{ "阵容": "拉扯消耗", "搭配": ["拉夫", "吉恩", "布洛克"], "说明": "远程对线，大招打关键团" }],
+            "水晶街机厅": [{ "阵容": "刺客突进", "搭配": ["艾德加", "黑鸦", "瑟奇"], "说明": "利用掩体突后排" }],
+            "硬石矿井": [{ "阵容": "矿井争夺", "搭配": ["谢德", "斯图", "巴兹"], "说明": "控制矿井，打防守反击" }]
+        };
+
+        // ================================================================
+        //  数据存储
+        // ================================================================
+        let roleData = {};
+        let abilityData = {};
+        let mapData = {};
+        let teamData = {};
+        let counterData = {};
+
+        function loadAllData() {
+            try {
+                const raw = localStorage.getItem('bs_full_data_v17');
+                if (raw) {
+                    const d = JSON.parse(raw);
+                    if (d.roleData && d.mapData) {
+                        roleData = d.roleData;
+                        abilityData = d.abilityData || DEFAULT_ABILITY_DATA;
+                        mapData = d.mapData;
+                        teamData = d.teamData || {};
+                        counterData = d.counterData || {};
+                        mapModeMapping = d.mapModeMapping || {};
+                        return;
+                    }
+                }
+            } catch (_) {}
+            roleData = JSON.parse(JSON.stringify(DEFAULT_ROLE_DATA));
+            abilityData = JSON.parse(JSON.stringify(DEFAULT_ABILITY_DATA));
+            mapData = JSON.parse(JSON.stringify(DEFAULT_MAP_DATA));
+            teamData = JSON.parse(JSON.stringify(DEFAULT_TEAM_DATA));
+            counterData = JSON.parse(JSON.stringify(DEFAULT_COUNTER_DATA));
+            mapModeMapping = {};
+            saveDataOnly();
+        }
+
+        function saveDataOnly() {
+            localStorage.setItem('bs_full_data_v17', JSON.stringify({ roleData, abilityData, mapData, teamData,
+                counterData, mapModeMapping }));
+            const statusEl = document.getElementById('adminStatus');
+            if (statusEl) statusEl.textContent = '✅ 已保存 ' + new Date().toLocaleTimeString();
+        }
+
+        loadAllData();
+
+        // ================================================================
+        //  核心函数
+        // ================================================================
+        function getAllMaps() {
+            return Object.keys(mapData);
+        }
+
+        function getModeEmoji(mode) { return MODE_EMOJI[mode] || '📌'; }
+
+        // ================================================================
+        //  渲染地图分组（按模式）
+        // ================================================================
+        function renderMapGroups() {
+            const container = document.getElementById('mapGroupContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const modeMap = {};
+            for (const [name, heroes] of Object.entries(mapData)) {
+                const mode = getMapMode(name);
+                if (!modeMap[mode]) modeMap[mode] = [];
+                modeMap[mode].push({ name, count: heroes.length });
+            }
+
+            MODE_LIST.forEach(mode => {
+                const maps = modeMap[mode] || [];
+                if (maps.length === 0) return;
+
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'map-mode-group';
+
+                const title = document.createElement('div');
+                title.className = 'mode-title';
+                title.innerHTML = `${getModeEmoji(mode)} ${mode} <span style="font-size:.7rem;color:#7a5f28;font-weight:400;">(${maps.length} 张地图)</span>`;
+                groupDiv.appendChild(title);
+
+                const grid = document.createElement('div');
+                grid.className = 'map-grid';
+
+                maps.forEach(({ name, count }) => {
+                    const item = document.createElement('span');
+                    item.className = 'map-item';
+                    item.innerHTML = `${name} <span class="hero-count">${count}位</span>`;
+                    item.addEventListener('click', function() {
+                        queryByMapName(name);
+                    });
+                    grid.appendChild(item);
+                });
+
+                groupDiv.appendChild(grid);
+                container.appendChild(groupDiv);
+            });
+
+            const ungrouped = [];
+            for (const [name, heroes] of Object.entries(mapData)) {
+                const mode = getMapMode(name);
+                if (!MODE_LIST.includes(mode)) {
+                    ungrouped.push({ name, count: heroes.length });
+                }
+            }
+            if (ungrouped.length > 0) {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'map-mode-group';
+                groupDiv.innerHTML = `
+                        <div class="mode-title">📌 未分类 <span style="font-size:.7rem;color:#7a5f28;font-weight:400;">(${ungrouped.length} 张地图)</span></div>
+                        <div class="map-grid">
+                            ${ungrouped.map(({name, count}) => `<span class="map-item" onclick="queryByMapName('${name}')">${name} <span class="hero-count">${count}位</span></span>`).join('')}
+                        </div>
+                    `;
+                container.appendChild(groupDiv);
+            }
+        }
+
+        // ================================================================
+        //  按地图名查询
+        // ================================================================
+        function queryByMapName(mapName) {
+            document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+            document.getElementById('tabMap').classList.add('active');
+            document.getElementById('heroMode').classList.add('hidden');
+            document.getElementById('mapMode').classList.remove('hidden');
+            document.getElementById('teamMode').classList.add('hidden');
+            document.getElementById('viewRoleMode').classList.add('hidden');
+
+            const heroes = mapData[mapName] || [];
+            const mode = getMapMode(mapName);
+
+            const grouped = {};
+            heroes.forEach(name => {
+                const role = getHeroRole(name) || '未知';
+                if (!grouped[role]) grouped[role] = [];
+                grouped[role].push(name);
+            });
+
+            let html = `<div class="hero-name map">${getModeEmoji(mode)} ${mode} · ${mapName}</div>`;
+            html += `<div style="font-size:1rem;color:#3d2b0f;margin:6px 0 4px;">强势英雄</div>`;
+
+            if (heroes.length === 0) {
+                html += `<span class="empty-tip">暂无英雄数据</span>`;
+            } else {
+                const roleOrder = ['投掷手', '坦克', '突击', '反坦', '辅助', '狙击', '控场', '防刺', '未知'];
+                const sortedRoles = Object.keys(grouped).sort((a, b) => {
+                    const ia = roleOrder.indexOf(a);
+                    const ib = roleOrder.indexOf(b);
+                    if (ia === -1 && ib === -1) return a.localeCompare(b);
+                    if (ia === -1) return 1;
+                    if (ib === -1) return -1;
+                    return ia - ib;
+                });
+
+                sortedRoles.forEach(role => {
+                    const roleHeroes = grouped[role] || [];
+                    const roleEmoji = ROLE_EMOJI[role] || '📌';
+                    html += `
+                            <div style="margin:8px 0 4px;font-size:.8rem;color:#5c4016;background:#ffeeb0;padding:2px 16px;border-radius:40px;display:inline-block;border:2px solid #dba942;">
+                                ${roleEmoji} ${role} (${roleHeroes.length})
+                            </div>
+                            <div class="map-hero-list" style="margin-bottom:8px;">
+                                ${roleHeroes.map(name => renderHeroCard(name).outerHTML).join('')}
+                            </div>
+                        `;
+                });
+            }
+
+            html += `<div style="margin-top:8px;color:#7a6229;">共 ${heroes.length} 位</div>`;
+            document.getElementById('resultBox').innerHTML = html;
+        }
+
+        // ================================================================
+        //  渲染英雄卡片
+        // ================================================================
+        function renderHeroCard(name) {
+            const ability = getHeroAbility(name);
+            const role = getHeroRole(name);
+            const roleEmoji = ROLE_EMOJI[role] || '📌';
+            const abilityEmoji = getAbilityEmoji(ability);
+            const abilityCls = getAbilityClass(ability);
+
+            const card = document.createElement('div');
+            card.className = 'hero-card';
+            card.innerHTML = `
+                    <span class="hname">${name}</span>
+                    <span class="hmeta">
+                        <span class="badge-ability ${abilityCls.replace('color-','ability-')}">${abilityEmoji} ${ability || '无'}</span>
+                        <span style="font-size:.6rem;color:#6b4f28;">${roleEmoji} ${role || '未知'}</span>
+                    </span>
+                `;
+            return card;
+        }
+
+        // ================================================================
+        //  查询函数
+        // ================================================================
+        function queryHero() {
+            let name = document.getElementById('heroInput').value.trim();
+            if (!name) { document.getElementById('resultBox').innerHTML =
+                    '<div style="padding:14px;color:#7a5f28;">⚠️ 请输入英雄名</div>'; return; }
+
+            const allHeroes = getAllHeroes();
+            let matched = allHeroes.find(h => h.toLowerCase() === name.toLowerCase());
+            if (!matched) {
+                document.getElementById('resultBox').innerHTML =
+                    `<div class="hero-name">${name}</div><div style="padding:14px 0;color:#b3582a;">😅 未找到该英雄</div>`;
+                return;
+            }
+
+            const ability = getHeroAbility(matched);
+            const role = getHeroRole(matched);
+            const abilityEmoji = getAbilityEmoji(ability);
+            const abilityCls = getAbilityClass(ability);
+            const roleEmoji = ROLE_EMOJI[role] || '📌';
+
+            const maps = [];
+            for (const [mapName, heroes] of Object.entries(mapData)) {
+                if (heroes.includes(matched)) maps.push(mapName);
+            }
+
+            const sameRoleHeroes = role ? (roleData[role] || []).filter(h => h !== matched) : [];
+
+            const counterInfo = counterData[matched] || { "克制": [], "被克制": [] };
+            const counters = counterInfo["克制"] || [];
+            const counteredBy = counterInfo["被克制"] || [];
+
+            let counterHtml = '';
+            if (counters.length > 0 || counteredBy.length > 0) {
+                counterHtml = `
+                        <div style="margin:12px 0 6px;font-size:.9rem;color:#3d2b0f;font-weight:bold;border-top:2px dashed #dba644;padding-top:10px;">
+                            ⚔️ 克制关系
+                        </div>
+                        <div class="counter-section">
+                            ${counters.length > 0 ? `
+                            <div class="counter-box counter-strong">
+                                <h4>🟢 克制</h4>
+                                ${counters.map(h => `<span class="hero-tag" onclick="document.getElementById('heroInput').value='${h}';queryHero();">${h}</span>`).join('')}
+                            </div>
+                            ` : ''}
+                            ${counteredBy.length > 0 ? `
+                            <div class="counter-box counter-weak">
+                                <h4>🔴 被克制</h4>
+                                ${counteredBy.map(h => `<span class="hero-tag" onclick="document.getElementById('heroInput').value='${h}';queryHero();">${h}</span>`).join('')}
+                            </div>
+                            ` : ''}
+                        </div>
+                    `;
+            }
+
+            let sameRoleHtml = '';
+            if (sameRoleHeroes.length > 0) {
+                sameRoleHtml = `
+                        <div style="margin:12px 0 6px;font-size:.9rem;color:#3d2b0f;font-weight:bold;border-top:2px dashed #dba644;padding-top:10px;">
+                            📋 同定位（${roleEmoji} ${role}）英雄
+                        </div>
+                        <div class="same-role-heroes">
+                            <div class="role-group-card" style="flex:1;">
+                                <div class="rg-heroes">
+                                    ${sameRoleHeroes.map(h => {
+                                        const hAbility = getHeroAbility(h);
+                                        const hCls = getAbilityClass(hAbility);
+                                        const hEmoji = getAbilityEmoji(hAbility);
+                                        return `<span class="rg-hero ${hCls}" onclick="document.getElementById('heroInput').value='${h}';queryHero();">${hEmoji} ${h}</span>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            }
+
+            document.getElementById('resultBox').innerHTML = `
+                    <div class="hero-name">${matched}</div>
+                    <div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+                        <span class="badge-ability ${abilityCls.replace('color-','ability-')}" style="font-size:.9rem;padding:4px 16px;">${abilityEmoji} ${ability || '无能力'}</span>
+                        <span style="font-size:.9rem;color:#5c4016;background:#ffdd77;padding:2px 16px;border-radius:40px;border:2px solid #b47d2a;">${roleEmoji} ${role || '未知定位'}</span>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="flex:1 1 200px;"><h3>🗺️ 出现地图</h3><p>${maps.length ? maps.map(m => `<span class="badge badge-map">${m}</span>`).join(' ') : '<span class="empty-tip">—</span>'}</p></div>
+                    </div>
+                    ${counterHtml}
+                    ${sameRoleHtml}
+                `;
+        }
+
+        function queryTeam() {
+            const mapName = document.getElementById('teamMapSelect').value;
+            if (!mapName) { document.getElementById('resultBox').innerHTML =
+                    '<div style="padding:14px;color:#7a5f28;">⚠️ 请选择地图</div>'; return; }
+            const teams = teamData[mapName] || [];
+            if (!teams.length) {
+                document.getElementById('resultBox').innerHTML =
+                    `<div class="hero-name team">🤝 ${mapName}</div><div style="padding:14px;color:#b3582a;">😅 暂无阵容数据</div>`;
+                return;
+            }
+            let html =
+                `<div class="hero-name team">🤝 ${mapName}</div><div style="font-size:0.9rem;color:#3d2b0f;margin-bottom:8px;">推荐阵容组合</div>`;
+            teams.forEach(t => {
+                html += `
+                        <div class="team-card">
+                            <div><span class="badge badge-role">📋 ${t.阵容}</span></div>
+                            <div class="heroes">${t.搭配.map(h => `<span class="badge badge-team">${h}</span>`).join(' ')}</div>
+                            <div class="tip">💡 ${t.说明}</div>
+                        </div>
+                    `;
+            });
+            document.getElementById('resultBox').innerHTML = html;
+        }
+
+        // ================================================================
+        //  查看角色定位
+        // ================================================================
+        function renderViewRole() {
+            const container = document.getElementById('viewRoleContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const roleOrder = ['投掷手', '坦克', '突击', '反坦', '辅助', '狙击', '控场', '防刺'];
+            const colorOrder = ['color-high-burst', 'color-stun', 'color-wall-break', 'color-pierce', 'color-special',
+                'color-none'
+            ];
+
+            let html = '<div class="role-view-container">';
+
+            roleOrder.forEach(role => {
+                const heroes = roleData[role] || [];
+                if (heroes.length === 0) return;
+
+                const roleEmoji = ROLE_EMOJI[role] || '📌';
+
+                const groupedByAbility = {};
+                heroes.forEach(name => {
+                    const ability = getHeroAbility(name);
+                    const cls = getAbilityClass(ability);
+                    if (!groupedByAbility[cls]) groupedByAbility[cls] = [];
+                    groupedByAbility[cls].push(name);
+                });
+
+                const sortedKeys = Object.keys(groupedByAbility).sort((a, b) => {
+                    const ia = colorOrder.indexOf(a);
+                    const ib = colorOrder.indexOf(b);
+                    if (ia === -1 && ib === -1) return a.localeCompare(b);
+                    if (ia === -1) return 1;
+                    if (ib === -1) return -1;
+                    return ia - ib;
+                });
+
+                html += `
+                        <div class="role-view-group">
+                            <div class="rvg-header">
+                                <span class="rvg-title">${roleEmoji} ${role}</span>
+                                <span class="rvg-count">${heroes.length} 位英雄</span>
+                            </div>
+                            <div class="rvg-heroes">
+                    `;
+
+                sortedKeys.forEach(cls => {
+                    const names = groupedByAbility[cls] || [];
+                    names.forEach(name => {
+                        const ability = getHeroAbility(name);
+                        const emoji = getAbilityEmoji(ability);
+                        html +=
+                            `<span class="rv-hero ${cls}" onclick="document.getElementById('heroInput').value='${name}';document.getElementById('tabHero').click();queryHero();">${emoji} ${name}</span>`;
+                    });
+                });
+
+                html += `
+                            </div>
+                        </div>
+                    `;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // ================================================================
+        //  角色定位管理
+        // ================================================================
+        function renderRoleManage() {
+            const container = document.getElementById('roleManageContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const roleOrder = ['投掷手', '坦克', '突击', '反坦', '辅助', '狙击', '控场', '防刺'];
+
+            roleOrder.forEach(role => {
+                const heroes = roleData[role] || [];
+                const row = document.createElement('div');
+                row.className = 'role-manage-row';
+
+                const label = document.createElement('span');
+                label.className = 'role-label';
+                label.textContent = `${ROLE_EMOJI[role]||'📌'} ${role}`;
+                row.appendChild(label);
+
+                const heroList = document.createElement('div');
+                heroList.className = 'role-heroes';
+
+                heroes.forEach(h => {
+                    const item = document.createElement('span');
+                    item.className = 'rh-item';
+                    item.innerHTML = `
+                            ${h}
+                            <span class="del-hero" data-role="${role}" data-hero="${h}" title="删除">✕</span>
+                        `;
+                    heroList.appendChild(item);
+                });
+
+                row.appendChild(heroList);
+
+                const form = document.createElement('div');
+                form.className = 'role-add-form';
+                form.innerHTML = `
+                        <input type="text" placeholder="添加英雄" class="role-add-input" data-role="${role}">
+                        <button class="role-add-btn" data-role="${role}">➕</button>
+                    `;
+                row.appendChild(form);
+
+                container.appendChild(row);
+            });
+
+            document.querySelectorAll('.del-hero').forEach(el => {
+                el.addEventListener('click', function() {
+                    const role = this.dataset.role;
+                    const hero = this.dataset.hero;
+                    if (!confirm(`确定从「${role}」中删除「${hero}」吗？`)) return;
+                    roleData[role] = (roleData[role] || []).filter(h => h !== hero);
+                    saveDataOnly();
+                    renderRoleManage();
+                    renderRolePicker();
+                    renderViewRole();
+                });
+            });
+
+            document.querySelectorAll('.role-add-btn').forEach(el => {
+                el.addEventListener('click', function() {
+                    const role = this.dataset.role;
+                    const input = document.querySelector(`.role-add-input[data-role="${role}"]`);
+                    const name = input.value.trim();
+                    if (!name) { alert('请输入英雄名'); return; }
+                    for (const [r, heroes] of Object.entries(roleData)) {
+                        if (heroes.includes(name)) {
+                            alert(`"${name}" 已存在于「${r}」中`);
+                            return;
+                        }
+                    }
+                    if (!roleData[role]) roleData[role] = [];
+                    roleData[role].push(name);
+                    saveDataOnly();
+                    renderRoleManage();
+                    renderRolePicker();
+                    renderViewRole();
+                    input.value = '';
+                });
+            });
+
+            document.querySelectorAll('.role-add-input').forEach(el => {
+                el.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        const role = this.dataset.role;
+                        const btn = document.querySelector(`.role-add-btn[data-role="${role}"]`);
+                        if (btn) btn.click();
+                    }
+                });
+            });
+        }
+
+        // ================================================================
+        //  英雄能力管理
+        // ================================================================
+        function renderAbilityManage() {
+            const container = document.getElementById('abilityManageContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const allHeroes = getAllHeroes();
+            if (allHeroes.length === 0) {
+                container.innerHTML = '<span style="color:#8a7a5a;font-size:.7rem;">暂无英雄，请先添加</span>';
+                return;
+            }
+
+            allHeroes.forEach(name => {
+                const currentAbility = abilityData[name] || '';
+                const div = document.createElement('div');
+                div.className = 'ab-item';
+                div.innerHTML = `
+                        <span class="ab-name">${name}</span>
+                        <select class="ab-select" data-hero="${name}">
+                            <option value="">⚪ 无能力</option>
+                            <option value="高爆发" ${currentAbility==='高爆发'?'selected':''}>💥 高爆发</option>
+                            <option value="击退/眩晕" ${currentAbility==='击退/眩晕'?'selected':''}>✊ 击退/眩晕</option>
+                            <option value="破墙" ${currentAbility==='破墙'?'selected':''}>🧱 破墙</option>
+                            <option value="穿透伤害" ${currentAbility==='穿透伤害'?'selected':''}>🛡️ 穿透伤害</option>
+                            <option value="特殊机制" ${currentAbility==='特殊机制'?'selected':''}>⚙️ 特殊机制</option>
+                        </select>
+                        <span class="ab-del" data-hero="${name}" title="清除能力">✕</span>
+                    `;
+                container.appendChild(div);
+            });
+
+            document.querySelectorAll('.ab-select').forEach(el => {
+                el.addEventListener('change', function() {
+                    const hero = this.dataset.hero;
+                    const value = this.value;
+                    if (value === '') {
+                        delete abilityData[hero];
+                    } else {
+                        abilityData[hero] = value;
+                    }
+                    saveDataOnly();
+                    renderAbilityManage();
+                    renderViewRole();
+                    refreshResult();
+                    document.getElementById('adminStatus').textContent = `✅ 已更新 "${hero}" 的能力`;
+                });
+            });
+
+            document.querySelectorAll('.ab-del').forEach(el => {
+                el.addEventListener('click', function() {
+                    const hero = this.dataset.hero;
+                    delete abilityData[hero];
+                    saveDataOnly();
+                    renderAbilityManage();
+                    renderViewRole();
+                    refreshResult();
+                    document.getElementById('adminStatus').textContent = `🗑️ 已清除 "${hero}" 的能力`;
+                });
+            });
+        }
+
+        // ================================================================
+        //  克制关系管理
+        // ================================================================
+        function renderCounterManage() {
+            const container = document.getElementById('counterManageContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const heroes = Object.keys(counterData);
+            if (heroes.length === 0) {
+                container.innerHTML = '<span style="color:#8a7a5a;font-size:.7rem;">暂无克制数据</span>';
+                return;
+            }
+
+            heroes.sort().forEach(hero => {
+                const info = counterData[hero] || { "克制": [], "被克制": [] };
+                const div = document.createElement('div');
+                div.style.cssText =
+                    'background:#4a3420;border-radius:12px;padding:6px 10px;margin-bottom:4px;border:1px solid #6b4f28;display:flex;flex-wrap:wrap;align-items:center;gap:4px;';
+                div.innerHTML = `
+                        <span style="color:#ffdd77;font-weight:bold;font-size:.75rem;min-width:50px;">${hero}</span>
+                        <span style="color:#7aaf7a;font-size:.65rem;">🟢克制:</span>
+                        <span style="color:#f5deb3;font-size:.65rem;">${(info["克制"]||[]).join('、') || '无'}</span>
+                        <span style="color:#f35a5a;font-size:.65rem;margin-left:4px;">🔴被克制:</span>
+                        <span style="color:#f5deb3;font-size:.65rem;">${(info["被克制"]||[]).join('、') || '无'}</span>
+                    `;
+                container.appendChild(div);
+            });
+        }
+
+        function adminAddCounter() {
+            const hero = document.getElementById('adminCounterHero').value.trim();
+            const type = document.getElementById('adminCounterType').value;
+            const target = document.getElementById('adminCounterTarget').value.trim();
+
+            if (!hero || !target) { alert('请输入英雄名和目标英雄'); return; }
+            if (hero === target) { alert('不能设置自己克制自己'); return; }
+
+            const allHeroes = getAllHeroes();
+            if (!allHeroes.includes(hero)) {
+                if (!confirm(`"${hero}" 不在角色列表中，确定要继续吗？`)) return;
+            }
+            if (!allHeroes.includes(target)) {
+                if (!confirm(`"${target}" 不在角色列表中，确定要继续吗？`)) return;
+            }
+
+            if (!counterData[hero]) counterData[hero] = { "克制": [], "被克制": [] };
+            if (type === '克制') {
+                if (!counterData[hero]["克制"].includes(target)) {
+                    counterData[hero]["克制"].push(target);
+                } else {
+                    alert(`"${target}" 已在 "${hero}" 的克制列表中`);
+                    return;
+                }
+            } else {
+                if (!counterData[hero]["被克制"].includes(target)) {
+                    counterData[hero]["被克制"].push(target);
+                } else {
+                    alert(`"${target}" 已在 "${hero}" 的被克制列表中`);
+                    return;
+                }
+            }
+
+            saveDataOnly();
+            renderCounterManage();
+            document.getElementById('adminCounterHero').value = '';
+            document.getElementById('adminCounterTarget').value = '';
+            document.getElementById('adminStatus').textContent = `✅ 已添加克制关系: ${hero} ${type} ${target}`;
+        }
+
+        function adminRemoveCounter() {
+            const hero = document.getElementById('adminRemoveCounterInput').value.trim();
+            if (!hero) { alert('请输入英雄名'); return; }
+            if (!counterData[hero]) { alert(`"${hero}" 没有克制数据`); return; }
+            if (!confirm(`确定删除 "${hero}" 的所有克制关系吗？`)) return;
+            delete counterData[hero];
+            saveDataOnly();
+            renderCounterManage();
+            document.getElementById('adminRemoveCounterInput').value = '';
+            document.getElementById('adminStatus').textContent = `🗑️ 已删除 "${hero}" 的所有克制关系`;
+        }
+
+        // ================================================================
+        //  管理面板 - 渲染地图分组
+        // ================================================================
+        function renderModes() {
+            const container = document.getElementById('modeGroupContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const modeMap = {};
+            for (const [name, heroes] of Object.entries(mapData)) {
+                const mode = getMapMode(name);
+                if (!modeMap[mode]) modeMap[mode] = [];
+                modeMap[mode].push(name);
+            }
+
+            MODE_LIST.forEach(mode => {
+                const maps = modeMap[mode] || [];
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'mode-group';
+                groupDiv.dataset.mode = mode;
+
+                const header = document.createElement('div');
+                header.className = 'mode-header';
+                header.innerHTML = `
+                        <span class="mode-name"><span class="emoji">${getModeEmoji(mode)}</span> ${mode}</span>
+                        <span class="count">${maps.length} 张地图</span>
+                    `;
+                groupDiv.appendChild(header);
+
+                const mapsDiv = document.createElement('div');
+                mapsDiv.className = 'mode-maps';
+
+                if (maps.length === 0) {
+                    mapsDiv.innerHTML = '<span class="empty">暂无地图</span>';
+                } else {
+                    maps.forEach(mapName => {
+                        const chip = document.createElement('span');
+                        chip.className = 'map-chip';
+                        chip.dataset.mapName = mapName;
+                        chip.innerHTML = `
+                                ${mapName}
+                                <span style="font-size:0.6rem;color:#7a4a1a;">(${(mapData[mapName]||[]).length})</span>
+                                <span class="mode-change-btn" data-map="${mapName}" title="修改模式">✏️</span>
+                            `;
+                        chip.addEventListener('click', function(e) {
+                            if (e.target.classList.contains('mode-change-btn')) return;
+                            openHeroModal(mapName);
+                        });
+                        const editBtn = chip.querySelector('.mode-change-btn');
+                        editBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            openModeChangeModal(mapName);
+                        });
+                        mapsDiv.appendChild(chip);
+                    });
+                }
+
+                groupDiv.appendChild(mapsDiv);
+                container.appendChild(groupDiv);
+            });
+        }
+
+        // ================================================================
+        //  修改地图模式弹窗
+        // ================================================================
+        let currentModeChangeMap = '';
+
+        function openModeChangeModal(mapName) {
+            currentModeChangeMap = mapName;
+            document.getElementById('modeChangeMapName').textContent = `📌 当前地图：${mapName}`;
+            const currentMode = getMapMode(mapName);
+            const select = document.getElementById('modeChangeSelect');
+            select.value = currentMode;
+            document.getElementById('modeChangeModal').classList.add('open');
+        }
+
+        function closeModeChangeModal() {
+            document.getElementById('modeChangeModal').classList.remove('open');
+        }
+
+        function confirmModeChange() {
+            const mapName = currentModeChangeMap;
+            const newMode = document.getElementById('modeChangeSelect').value;
+            if (!mapName || !newMode) return;
+            const oldMode = getMapMode(mapName);
+            if (oldMode === newMode) {
+                alert(`「${mapName}」已经是 ${newMode} 模式了`);
+                closeModeChangeModal();
+                return;
+            }
+            setMapMode(mapName, newMode);
+            saveDataOnly();
+            renderModes();
+            renderMapGroups();
+            updateTeamSelect();
+            document.getElementById('adminStatus').textContent = `✅ 已将「${mapName}」从 ${oldMode} 改为 ${newMode}`;
+            closeModeChangeModal();
+        }
+
+        function updateTeamSelect() {
+            const el = document.getElementById('teamMapSelect');
+            if (!el) return;
+            const maps = getAllMaps();
+            const cur = el.value;
+            el.innerHTML = '<option value="">— 选择地图看阵容 —</option>';
+            maps.forEach(name => {
+                const o = document.createElement('option');
+                o.value = name;
+                o.textContent = name + ' (' + getModeEmoji(getMapMode(name)) + ' ' + getMapMode(name) + ')';
+                el.appendChild(o);
+            });
+            if (cur && maps.includes(cur)) el.value = cur;
+        }
+
+        function refreshResult() {
+            const activeTab = document.querySelector('.tabs .active');
+            if (activeTab) {
+                if (activeTab.id === 'tabHero') queryHero();
+                else if (activeTab.id === 'tabMap') {
+                    renderMapGroups();
+                } else if (activeTab.id === 'tabTeam') queryTeam();
+                else if (activeTab.id === 'tabViewRole') renderViewRole();
+            }
+        }
+
+        // ================================================================
+        //  英雄管理弹窗 - 包含阵容管理
+        // ================================================================
+        let currentMapName = '';
+
+        function openHeroModal(mapName) {
+            currentMapName = mapName;
+            const mode = getMapMode(mapName);
+            document.getElementById('modalTitle').textContent =
+                `${getModeEmoji(mode)} ${mode} · ${mapName}`;
+            renderModalHeroes();
+            renderRolePicker();
+            renderModalTeams();
+            document.getElementById('heroModal').classList.add('open');
+        }
+
+        function closeHeroModal() { document.getElementById('heroModal').classList.remove('open'); }
+
+        function renderModalHeroes() {
+            const container = document.getElementById('modalHeroesContainer');
+            const heroes = mapData[currentMapName] || [];
+
+            container.innerHTML = '';
+            if (heroes.length === 0) {
+                container.innerHTML = '<span class="empty">暂无英雄</span>';
+                return;
+            }
+
+            heroes.forEach(name => {
+                const item = document.createElement('div');
+                item.className = 'hero-item';
+                item.dataset.name = name;
+
+                const ability = getHeroAbility(name);
+                const abilityEmoji = getAbilityEmoji(ability);
+                const abilityCls = getAbilityClass(ability);
+                const role = getHeroRole(name);
+                const roleEmoji = ROLE_EMOJI[role] || '📌';
+
+                item.innerHTML = `
+                        ${name}
+                        <span class="ability-tag ${abilityCls}" style="background:${abilityCls.includes('none')?'#d4c4a8':'inherit'}">${abilityEmoji} ${ability || '无'}</span>
+                        <span style="font-size:.55rem;color:#7a5a2a;">${roleEmoji}</span>
+                    `;
+                container.appendChild(item);
+            });
+        }
+
+        // ================================================================
+        //  渲染该地图的阵容列表
+        // ================================================================
+        function renderModalTeams() {
+            const container = document.getElementById('modalTeamList');
+            // 直接从 teamData 读取最新数据
+            const teams = teamData[currentMapName] || [];
+
+            container.innerHTML = '';
+            if (teams.length === 0) {
+                container.innerHTML = '<span class="empty">暂无阵容推荐</span>';
+                return;
+            }
+
+            teams.forEach((t, index) => {
+                const div = document.createElement('div');
+                div.className = 'team-item';
+                div.innerHTML = `
+                        <span class="ti-name">${t.阵容}</span>
+                        <span class="ti-heroes">${t.搭配.map(h => `<span class="ti-hero">${h}</span>`).join('')}</span>
+                        <span class="ti-desc">💡 ${t.说明}</span>
+                        <button class="ti-del" data-index="${index}" title="删除">✕</button>
+                    `;
+                container.appendChild(div);
+            });
+
+            // 删除事件 - 使用事件委托确保能正确删除
+            container.querySelectorAll('.ti-del').forEach(el => {
+                el.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const idx = parseInt(this.dataset.index);
+                    const teamsArr = teamData[currentMapName] || [];
+                    if (idx < 0 || idx >= teamsArr.length) {
+                        alert('数据错误，请刷新后重试');
+                        return;
+                    }
+                    const teamName = teamsArr[idx].阵容;
+                    if (!confirm(`确定删除「${teamName}」吗？`)) return;
+                    teamsArr.splice(idx, 1);
+                    if (teamsArr.length === 0) {
+                        delete teamData[currentMapName];
+                    } else {
+                        teamData[currentMapName] = teamsArr;
+                    }
+                    saveDataOnly();
+                    // 重新渲染阵容列表
+                    renderModalTeams();
+                    // 刷新状态提示
+                    document.getElementById('adminStatus').textContent = `🗑️ 已删除阵容「${teamName}」`;
+                });
+            });
+        }
+
+        // ================================================================
+        //  添加阵容
+        // ================================================================
+        function addTeamToMap() {
+            const name = document.getElementById('modalTeamName').value.trim();
+            const heroesRaw = document.getElementById('modalTeamHeroes').value.trim();
+            const desc = document.getElementById('modalTeamDesc').value.trim();
+
+            if (!name) { alert('请输入阵容名'); return; }
+            if (!heroesRaw) { alert('请输入英雄搭配'); return; }
+
+            const heroes = heroesRaw.split(',').map(h => h.trim()).filter(h => h.length > 0);
+            if (heroes.length === 0) { alert('请输入至少一个英雄'); return; }
+
+            if (!teamData[currentMapName]) teamData[currentMapName] = [];
+            teamData[currentMapName].push({
+                "阵容": name,
+                "搭配": heroes,
+                "说明": desc || '无说明'
+            });
+
+            saveDataOnly();
+            renderModalTeams();
+            document.getElementById('modalTeamName').value = '';
+            document.getElementById('modalTeamHeroes').value = '';
+            document.getElementById('modalTeamDesc').value = '';
+            document.getElementById('adminStatus').textContent = `✅ 已添加阵容 "${name}" 到 ${currentMapName}`;
+        }
+
+        // ================================================================
+        //  角色选择器
+        // ================================================================
+        function renderRolePicker() {
+            const container = document.getElementById('rolePickerContainer');
+            container.innerHTML = '';
+            const roles = ['投掷手', '坦克', '突击', '反坦', '辅助', '狙击', '控场', '防刺'];
+
+            roles.forEach(role => {
+                const btn = document.createElement('button');
+                btn.className = 'role-btn';
+                btn.textContent = `${ROLE_EMOJI[role]||'📌'} ${role}`;
+                btn.dataset.role = role;
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    renderHeroPicker(role);
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderHeroPicker(role) {
+            const container = document.getElementById('heroPickerContainer');
+            const heroes = roleData[role] || [];
+            container.innerHTML = '';
+
+            if (heroes.length === 0) {
+                container.innerHTML = '<span style="color:#8a7a5a;font-size:.7rem;">该定位暂无英雄</span>';
+                return;
+            }
+
+            heroes.forEach(name => {
+                const existing = mapData[currentMapName] || [];
+                const isAdded = existing.includes(name);
+
+                const btn = document.createElement('button');
+                btn.className = 'pick-hero-btn';
+                btn.textContent = name + (isAdded ? ' ✅' : '');
+                btn.style.opacity = isAdded ? '0.5' : '1';
+                btn.title = isAdded ? '已添加' : '点击添加';
+                btn.addEventListener('click', function() {
+                    if (isAdded) {
+                        alert(`"${name}" 已在地图中`);
+                        return;
+                    }
+                    addHeroToMap(name);
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function addHeroToMap(name) {
+            if (!currentMapName) return;
+            if (!mapData[currentMapName]) mapData[currentMapName] = [];
+            if (mapData[currentMapName].includes(name)) {
+                alert(`"${name}" 已存在`);
+                return;
+            }
+            mapData[currentMapName].push(name);
+            saveDataOnly();
+            renderModalHeroes();
+            const activeRole = document.querySelector('.role-btn.active');
+            if (activeRole) {
+                renderHeroPicker(activeRole.dataset.role);
+            }
+            document.getElementById('adminStatus').textContent = `✅ 已添加 "${name}" 到 ${currentMapName}`;
+        }
+
+        function modalAddHero() {
+            const name = document.getElementById('modalAddHeroInput').value.trim();
+            if (!name) { alert('请输入英雄名'); return; }
+            if (!mapData[currentMapName]) mapData[currentMapName] = [];
+            if (mapData[currentMapName].includes(name)) {
+                alert(`英雄 "${name}" 已存在`);
+                return;
+            }
+            mapData[currentMapName].push(name);
+            saveDataOnly();
+            renderModalHeroes();
+            document.getElementById('modalAddHeroInput').value = '';
+            document.getElementById('adminStatus').textContent = `✅ 已添加 "${name}" 到 ${currentMapName}`;
+        }
+
+        function modalRemoveHero() {
+            const name = document.getElementById('modalRemoveHeroInput').value.trim();
+            if (!name) { alert('请输入要删除的英雄名'); return; }
+            if (!mapData[currentMapName]) { alert('暂无英雄'); return; }
+            const before = mapData[currentMapName].length;
+            mapData[currentMapName] = mapData[currentMapName].filter(h => h !== name);
+            if (mapData[currentMapName].length === before) { alert(`英雄 "${name}" 不存在`); return; }
+            saveDataOnly();
+            renderModalHeroes();
+            document.getElementById('modalRemoveHeroInput').value = '';
+            document.getElementById('adminStatus').textContent = `🗑️ 已删除 "${name}"`;
+        }
+
+        // ================================================================
+        //  管理功能
+        // ================================================================
+        function adminAddRole() {
+            const name = document.getElementById('adminNewRoleName').value.trim();
+            if (!name) { alert('请输入定位名称'); return; }
+            if (roleData[name]) { alert(`定位 "${name}" 已存在`); return; }
+            roleData[name] = [];
+            saveDataOnly();
+            renderRoleManage();
+            renderViewRole();
+            document.getElementById('adminNewRoleName').value = '';
+            document.getElementById('adminStatus').textContent = `✅ 已添加定位 "${name}"`;
+        }
+
+        function adminRemoveRole() {
+            const name = document.getElementById('adminRemoveRoleInput').value.trim();
+            if (!name) { alert('请输入要删除的定位名'); return; }
+            if (!roleData[name]) { alert(`定位 "${name}" 不存在`); return; }
+            if (!confirm(`确定删除定位「${name}」及其所有英雄吗？`)) return;
+            delete roleData[name];
+            saveDataOnly();
+            renderRoleManage();
+            renderRolePicker();
+            renderViewRole();
+            document.getElementById('adminRemoveRoleInput').value = '';
+            document.getElementById('adminStatus').textContent = `🗑️ 已删除定位 "${name}"`;
+        }
+
+        function adminAddAbility() {
+            const hero = document.getElementById('adminAbilityHero').value.trim();
+            const ability = document.getElementById('adminAbilitySelect').value;
+            if (!hero) { alert('请输入英雄名'); return; }
+            const allHeroes = getAllHeroes();
+            if (!allHeroes.includes(hero)) {
+                if (!confirm(`"${hero}" 不在角色列表中，确定要添加能力吗？`)) return;
+            }
+            if (ability === '') {
+                delete abilityData[hero];
+            } else {
+                abilityData[hero] = ability;
+            }
+            saveDataOnly();
+            renderAbilityManage();
+            renderViewRole();
+            refreshResult();
+            document.getElementById('adminAbilityHero').value = '';
+            document.getElementById('adminStatus').textContent = `✅ 已设置 "${hero}" 的能力为 ${ability || '无'}`;
+        }
+
+        function adminAddMap() {
+            const mode = document.getElementById('adminAddModeSelect').value;
+            const name = document.getElementById('adminAddMapInput').value.trim();
+            if (!name) { alert('请输入地图名'); return; }
+            if (mapData[name]) { alert(`地图 "${name}" 已存在`); return; }
+            mapData[name] = [];
+            setMapMode(name, mode);
+            saveDataOnly();
+            renderModes();
+            renderMapGroups();
+            updateTeamSelect();
+            document.getElementById('adminAddMapInput').value = '';
+            document.getElementById('adminStatus').textContent = `✅ 已添加 "${name}" 到 ${mode}`;
+        }
+
+        function adminRemoveMap() {
+            const name = document.getElementById('adminRemoveMapInput').value.trim();
+            if (!name) { alert('请输入要删除的地图名'); return; }
+            if (!mapData[name]) { alert(`地图 "${name}" 不存在`); return; }
+            delete mapData[name];
+            delete mapModeMapping[name];
+            saveDataOnly();
+            renderModes();
+            renderMapGroups();
+            updateTeamSelect();
+            document.getElementById('adminRemoveMapInput').value = '';
+            document.getElementById('adminStatus').textContent = `🗑️ 已删除 "${name}"`;
+        }
+
+        function adminExport() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify({ roleData, abilityData, mapData, teamData,
+                counterData, mapModeMapping
+            }, null,
+                2)], { type: 'application/json' }));
+            a.download = '荒野乱斗数据备份.json';
+            a.click();
+            document.getElementById('adminStatus').textContent = '📤 已导出';
+        }
+
+        function adminImport() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    try {
+                        const d = JSON.parse(ev.target.result);
+                        if (d.roleData && d.mapData) {
+                            roleData = d.roleData;
+                            abilityData = d.abilityData || {};
+                            mapData = d.mapData;
+                            teamData = d.teamData || {};
+                            counterData = d.counterData || {};
+                            mapModeMapping = d.mapModeMapping || {};
+                            saveDataOnly();
+                            renderRoleManage();
+                            renderAbilityManage();
+                            renderModes();
+                            renderMapGroups();
+                            renderViewRole();
+                            renderCounterManage();
+                            updateTeamSelect();
+                            document.getElementById('adminStatus').textContent = '📥 导入成功！';
+                        } else alert('数据格式不正确');
+                    } catch (err) { alert('解析失败: ' + err.message); }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function adminClear() {
+            if (!confirm('确定清空所有数据？不可恢复！')) return;
+            roleData = {};
+            abilityData = {};
+            mapData = {};
+            teamData = {};
+            counterData = {};
+            mapModeMapping = {};
+            saveDataOnly();
+            renderRoleManage();
+            renderAbilityManage();
+            renderModes();
+            renderMapGroups();
+            renderViewRole();
+            renderCounterManage();
+            updateTeamSelect();
+            document.getElementById('adminStatus').textContent = '⚠️ 已清空所有数据';
+        }
+
+        // ================================================================
+        //  绑定事件
+        // ================================================================
+        document.getElementById('tabHero').addEventListener('click', function() {
+            document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('heroMode').classList.remove('hidden');
+            document.getElementById('mapMode').classList.add('hidden');
+            document.getElementById('teamMode').classList.add('hidden');
+            document.getElementById('viewRoleMode').classList.add('hidden');
+            document.getElementById('resultBox').innerHTML = '<div style="color:#5c3f12;padding:14px 0;">🔍 输入英雄名查询</div>';
+        });
+        document.getElementById('tabMap').addEventListener('click', function() {
+            document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('heroMode').classList.add('hidden');
+            document.getElementById('mapMode').classList.remove('hidden');
+            document.getElementById('teamMode').classList.add('hidden');
+            document.getElementById('viewRoleMode').classList.add('hidden');
+            renderMapGroups();
+            document.getElementById('resultBox').innerHTML = '<div style="color:#5c3f12;padding:14px 0;">🗺️ 点击地图查看强势英雄</div>';
+        });
+        document.getElementById('tabTeam').addEventListener('click', function() {
+            document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('heroMode').classList.add('hidden');
+            document.getElementById('mapMode').classList.add('hidden');
+            document.getElementById('teamMode').classList.remove('hidden');
+            document.getElementById('viewRoleMode').classList.add('hidden');
+            updateTeamSelect();
+            document.getElementById('resultBox').innerHTML = '<div style="color:#5c3f12;padding:14px 0;">🤝 选择地图查看阵容推荐</div>';
+        });
+        document.getElementById('tabViewRole').addEventListener('click', function() {
+            document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('heroMode').classList.add('hidden');
+            document.getElementById('mapMode').classList.add('hidden');
+            document.getElementById('teamMode').classList.add('hidden');
+            document.getElementById('viewRoleMode').classList.remove('hidden');
+            renderViewRole();
+            document.getElementById('resultBox').innerHTML = '';
+        });
+
+        document.getElementById('searchBtn').addEventListener('click', queryHero);
+        document.getElementById('heroInput').addEventListener('keydown', e => { if (e.key === 'Enter') queryHero(); });
+        document.getElementById('teamSearchBtn').addEventListener('click', queryTeam);
+
+        document.getElementById('toggleAdmin').addEventListener('click', function() {
+            document.getElementById('adminPanel').classList.toggle('hidden');
+            if (!document.getElementById('adminPanel').classList.contains('hidden')) {
+                renderRoleManage();
+                renderAbilityManage();
+                renderModes();
+                renderMapGroups();
+                renderCounterManage();
+                updateTeamSelect();
+            }
+        });
+
+        document.getElementById('adminAddRoleBtn').addEventListener('click', adminAddRole);
+        document.getElementById('adminRemoveRoleBtn').addEventListener('click', adminRemoveRole);
+        document.getElementById('adminAddAbilityBtn').addEventListener('click', adminAddAbility);
+        document.getElementById('adminAbilityHero').addEventListener('keydown', e => { if (e.key === 'Enter')
+            adminAddAbility(); });
+        document.getElementById('adminAddMapBtn').addEventListener('click', adminAddMap);
+        document.getElementById('adminRemoveMapBtn').addEventListener('click', adminRemoveMap);
+        document.getElementById('adminExport').addEventListener('click', adminExport);
+        document.getElementById('adminImport').addEventListener('click', adminImport);
+        document.getElementById('adminClear').addEventListener('click', adminClear);
+
+        document.getElementById('adminAddCounterBtn').addEventListener('click', adminAddCounter);
+        document.getElementById('adminRemoveCounterBtn').addEventListener('click', adminRemoveCounter);
+        document.getElementById('adminCounterTarget').addEventListener('keydown', e => { if (e.key === 'Enter')
+            adminAddCounter(); });
+        document.getElementById('adminCounterHero').addEventListener('keydown', e => { if (e.key === 'Enter')
+            adminAddCounter(); });
+
+        document.getElementById('modeChangeCloseBtn').addEventListener('click', closeModeChangeModal);
+        document.getElementById('modeChangeConfirmBtn').addEventListener('click', confirmModeChange);
+        document.getElementById('modeChangeModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModeChangeModal();
+        });
+        document.getElementById('modeChangeSelect').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') confirmModeChange();
+        });
+
+        // 弹窗事件
+        document.getElementById('modalCloseBtn').addEventListener('click', closeHeroModal);
+        document.getElementById('modalAddHeroBtn').addEventListener('click', modalAddHero);
+        document.getElementById('modalRemoveHeroBtn').addEventListener('click', modalRemoveHero);
+        document.getElementById('modalTeamAddBtn').addEventListener('click', addTeamToMap);
+        document.getElementById('heroModal').addEventListener('click', function(e) { if (e.target === this) closeHeroModal(); });
+        document.getElementById('modalAddHeroInput').addEventListener('keydown', e => { if (e.key === 'Enter')
+            modalAddHero(); });
+        document.getElementById('modalRemoveHeroInput').addEventListener('keydown', e => { if (e.key === 'Enter')
+            modalRemoveHero(); });
+        document.getElementById('modalTeamName').addEventListener('keydown', e => { if (e.key === 'Enter')
+            addTeamToMap(); });
+        document.getElementById('modalTeamHeroes').addEventListener('keydown', e => { if (e.key === 'Enter')
+            addTeamToMap(); });
+        document.getElementById('modalTeamDesc').addEventListener('keydown', e => { if (e.key === 'Enter')
+            addTeamToMap(); });
+
+        // ================================================================
+        //  启动
+        // ================================================================
+        renderRoleManage();
+        renderAbilityManage();
+        renderModes();
+        renderMapGroups();
+        renderViewRole();
+        renderCounterManage();
+        updateTeamSelect();
+
+        queryHero();
+    </script>
+</body>
+</html>
